@@ -1,0 +1,31 @@
+from scapy.all import *
+import argparse
+
+
+def send_llc_frame(interface, target_mac):
+    eth = Dot3(dst=target_mac)
+
+    llc_layer = LLC(dsap=0x42, ssap=0x42, ctrl=3)
+
+    payload = "Merhaba, bu bir LLC test cercevesidir!"
+
+    packet = eth / llc_layer / payload
+
+    print(f"[+] {interface} uzerinden {target_mac} adresine LLC çerçevesi gönderiliyor...")
+
+    sendp(packet, iface=interface, verbose=False)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="LLC DSAP/SSAP Cerceveleme Aracı")
+    parser.add_argument("-i", "--interface", required=True, help="Ağ arayüzü (örn: eth0, wlan0)")
+    parser.add_argument("-m", "--mac", required=True,
+                        help="Hedef MAC adresi (FF:FF:FF:FF:FF:FF yayın için kullanılabilir)")
+
+    args = parser.parse_args()
+
+    try:
+        send_llc_frame(args.interface, args.mac)
+        print("[+] Başarıyla gönderildi.")
+    except Exception as e:
+        print(f"[-] Hata oluştu: {e}")
